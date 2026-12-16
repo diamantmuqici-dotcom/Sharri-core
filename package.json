@@ -1,0 +1,8 @@
+{
+  "name": "sharricore-erp-2026",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SharriCore ERP foundation for SHARRI QT SHPK",
+  "scripts": {"start":"node src/server.js", "dev":"node --watch src/server.js", "test":"node --test", "test:rust":"cargo test --manifest-path rust-core/Cargo.toml"},
+  "engines": {"node":">=22.5"}
+}

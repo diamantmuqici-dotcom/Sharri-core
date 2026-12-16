@@ -1,0 +1,9 @@
+[package]
+name = "sharricore-domain"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+description = "Dependency-free domain kernel for SharriCore ERP"
+
+[lib]
+path = "src/lib.rs"
