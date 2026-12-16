@@ -2,3 +2,8 @@ data/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+node_modules/
+release/
+resources/icons/icon.icns
+__pycache__/
+*.py[cod]
