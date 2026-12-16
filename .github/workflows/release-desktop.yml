@@ -61,9 +61,12 @@ jobs:
       - name: Build Windows installer
         if: matrix.platform == 'win'
         run: npm run dist:win -- --${{ matrix.arch }}
-      - name: Build Linux packages
+      - name: Build Linux Debian package
         if: matrix.platform == 'linux'
-        run: npm run dist:linux -- --${{ matrix.arch }}
+        run: npm run dist:linux:deb -- --${{ matrix.arch }}
+      - name: Build Linux tarball
+        if: matrix.platform == 'linux'
+        run: npm run dist:linux:tar -- --${{ matrix.arch }}
       - name: Build macOS disk image
         if: matrix.platform == 'mac'
         run: npm run dist:mac -- --${{ matrix.arch }}
