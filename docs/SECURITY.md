@@ -1,0 +1,7 @@
+# Security notes and release blockers
+
+This code is an experimental local foundation, not security-certified software. Run only on an isolated trusted development machine with non-sensitive test data. Do not expose its HTTP server to untrusted networks. Node's server binds all interfaces by default for preview usability; use host firewall/network isolation. `data/sharricore.sqlite` is plaintext. Keep it out of shared locations and do not commit it.
+
+Implemented controls are limited to one-time enrollment, scrypt password hashing, parameterized SQL, random bearer session tokens whose hashes are stored server-side, eight-hour expiry, logout revocation, minimal audit events, a basic in-memory per-IP login throttle (not distributed and reset on restart), response security headers, and transaction boundaries for POS. These are not an end-to-end security architecture.
+
+Before any production use, require a threat model and independent review; Argon2id migration, MFA/passkeys, enforceable RBAC, protected owner recovery, secure cookie/session design, CSRF defenses, rate limits, security headers/CSP, TLS configuration, trusted reverse-proxy rules, device enrollment, server-side session administration, encrypted storage and backup key management, audit integrity, dependency/build signing, restore drills, vulnerability scanning, incident response, privacy assessment, and jurisdiction-specific validation. Do not claim end-to-end encryption for accounting data processed by the service. Never store credentials in source control.
