@@ -39,8 +39,8 @@ jobs:
             platform: linux
             arch: x64
             patterns: |
-              release/*.AppImage
               release/*.deb
+              release/*.tar.gz
           - runner: macos-15
             platform: mac
             arch: x64
@@ -58,9 +58,6 @@ jobs:
       - run: npm ci
       - run: python3 scripts/create_icons.py
         if: runner.os != 'Windows'
-      - name: Install Linux AppImage prerequisites
-        if: matrix.platform == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y libfuse2t64
       - name: Build Windows installer
         if: matrix.platform == 'win'
         run: npm run dist:win -- --${{ matrix.arch }}

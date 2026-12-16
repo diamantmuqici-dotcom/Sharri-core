@@ -9,12 +9,12 @@ Install Node.js 22.12+ and Python 3, then run:
 ```sh
 npm ci
 npm test
-npm run dist:linux  # Linux AppImage + .deb; build on Linux
+npm run dist:linux  # Linux .deb + .tar.gz; build on Linux
 npm run dist:win    # Windows NSIS .exe; build on Windows
 npm run dist:mac    # creates the ICNS file with sips and builds the DMG; run on macOS
 ```
 
-`npm ci` downloads the Electron runtime using the package's install step. `scripts/create_icons.py` generates the PNG and ICO marks. A GitHub Actions workflow builds Windows x64, Linux x64, and macOS x64/arm64 artifacts on platform-native runners for pull requests and manual dispatch. A pushed `v*` tag additionally creates a GitHub Release with desktop artifacts and SHA-256 checksums. Manual dispatch builds downloadable workflow artifacts but does not publish a GitHub Release.
+`npm ci` downloads the Electron runtime using the package's install step. `scripts/create_icons.py` generates the PNG and ICO marks. A GitHub Actions workflow builds Windows x64, Linux x64 DEB/TAR.GZ, and macOS x64/arm64 DMG artifacts on platform-native runners for pull requests and manual dispatch. A pushed `v*` tag additionally creates a GitHub Release with desktop artifacts and SHA-256 checksums. Manual dispatch builds downloadable workflow artifacts but does not publish a GitHub Release.
 
 **Signing status:** packages from this workflow are unsigned. Windows code signing, macOS Developer ID signing and notarization require organization-owned certificates/secrets and are not configured. Do not distribute the resulting packages as trusted production releases. No actual desktop build has been completed in this sandbox: local electron-builder execution failed while downloading a required artifact with `unable to verify the first certificate`. The CI workflow must pass on GitHub-hosted runners before artifacts can be called tested.
 

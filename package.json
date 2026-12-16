@@ -18,7 +18,7 @@
     "desktop": "electron .",
     "dist:win": "electron-builder --win nsis",
     "dist:mac": "sips -s format icns resources/icons/icon.png --out resources/icons/icon.icns && electron-builder --mac dmg",
-    "dist:linux": "electron-builder --linux AppImage deb"
+    "dist:linux": "electron-builder --linux deb tar.gz"
   },
   "devDependencies": {
     "electron": "45.7.0",
@@ -60,8 +60,8 @@
       "icon": "resources/icons/icon.png",
       "category": "Office",
       "target": [
-        "AppImage",
-        "deb"
+        "deb",
+        "tar.gz"
       ]
     }
   },
