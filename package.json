@@ -1,6 +1,6 @@
 {
   "name": "sharricore-erp-2026",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "SharriCore ERP foundation for SHARRI QT SHPK",
   "author": "SHARRI QT SHPK",
@@ -16,9 +16,9 @@
     "postinstall": "install-electron --no",
     "test:rust": "cargo test --manifest-path rust-core/Cargo.toml",
     "desktop": "electron .",
-    "dist:win": "electron-builder --win nsis",
-    "dist:mac": "sips -s format icns resources/icons/icon.png --out resources/icons/icon.icns && electron-builder --mac dmg",
-    "dist:linux": "electron-builder --linux tar.gz"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "sips -s format icns resources/icons/icon.png --out resources/icons/icon.icns && electron-builder --mac dmg --publish never",
+    "dist:linux": "electron-builder --linux tar.gz --publish never"
   },
   "devDependencies": {
     "electron": "45.7.0",
