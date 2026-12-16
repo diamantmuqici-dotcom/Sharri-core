@@ -1,8 +1,74 @@
 {
   "name": "sharricore-erp-2026",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "SharriCore ERP foundation for SHARRI QT SHPK",
-  "scripts": {"start":"node src/server.js", "dev":"node --watch src/server.js", "test":"node --test", "test:rust":"cargo test --manifest-path rust-core/Cargo.toml"},
-  "engines": {"node":">=22.5"}
+  "author": "SHARRI QT SHPK",
+  "license": "UNLICENSED",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "postinstall": "install-electron --no",
+    "test:rust": "cargo test --manifest-path rust-core/Cargo.toml",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "sips -s format icns resources/icons/icon.png --out resources/icons/icon.icns && electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage deb"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.sharriqt.sharricore",
+    "productName": "SharriCore ERP 2026",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "icon": "resources/icons/icon.icns",
+      "target": [
+        "dmg"
+      ]
+    },
+    "win": {
+      "icon": "resources/icons/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "icon": "resources/icons/icon.png",
+      "category": "Office",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  },
+  "overrides": {
+    "glob": "15.0.5",
+    "minimatch": "11.0.13",
+    "semver": "7.8.6",
+    "tar": "8.1.9"
+  }
 }

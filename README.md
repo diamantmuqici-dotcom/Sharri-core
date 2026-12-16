@@ -6,7 +6,7 @@ This repository was a one-file README at the start of this work. It now contains
 
 ## Run locally
 
-Requirements: Node.js >=22.5. No external npm packages.
+Requirements: Node.js >=22.12 and npm. Electron/electron-builder are pinned development dependencies for desktop packaging.
 
 ```sh
 npm test
@@ -22,7 +22,7 @@ Current implemented foundation:
 - Atomic POS sale creation, stock reduction, and balanced basic debit/credit journal lines.
 - Read-only *manifest metadata* recording for an administrator-supplied export; it does not access or inspect Rikont installations or source databases.
 
-The Rust domain crate in `rust-core/` is independent and not integrated into this runtime; its tests cannot be run in this environment because Cargo is absent. Limitations remain extensive: no MFA/Argon2id, only partial authorization, no CSRF defense, no trusted-device/network management, plaintext SQLite, no fiscalization, no legally approved accounting, no complete Rikont migration, no verified backup/restore, no offline synchronization, no platform installers/mobile apps, and no production hardening. Do not use for live company operations.
+A packaged Electron desktop shell and GitHub Actions release workflow are included for Windows x64 NSIS EXE, Linux x64 AppImage/DEB, and macOS x64/arm64 DMG. The workflow emits unsigned artifacts; it has not yet passed on GitHub, and this sandbox could not download a required build artifact because of a TLS certificate error. No Android/iOS client or APK/IPA workflow exists. See [docs/RELEASES.md](docs/RELEASES.md). The Rust domain crate in `rust-core/` is independent and not integrated into this runtime; Cargo is absent here. Limitations remain extensive: no MFA/Argon2id, only partial authorization, no CSRF defense, no trusted-device/network management, plaintext SQLite, no fiscalization, no legally approved accounting, no complete Rikont migration, no verified backup/restore, no offline synchronization, no mobile apps, and no production hardening. Do not use for live company operations.
 
 ## Repository assessment and engineering record
 
