@@ -1,6 +1,6 @@
 # SHARRI CENTER — brand film
 
-The finished commercial spots live in [`out/`](out):
+The finished commercial spots live in [`films/`](out):
 
 | File | Format | Use |
 |---|---|---|
@@ -57,9 +57,9 @@ UI never covers the message.
 ```bash
 pip install pillow numpy imageio imageio-ffmpeg
 python3 make_music.py build/score.wav
-python3 render.py --aspect tall   --out out/sharri_center_9x16.mp4
-python3 render.py --aspect square --out out/sharri_center_1x1.mp4
-python3 render.py --aspect wide   --out out/sharri_center_16x9.mp4
+python3 render.py --aspect tall   --out films/sharri_center_9x16.mp4
+python3 render.py --aspect square --out films/sharri_center_1x1.mp4
+python3 render.py --aspect wide   --out films/sharri_center_16x9.mp4
 ```
 
 `render.py` pipes raw frames straight into the bundled ffmpeg — no external

@@ -4,7 +4,7 @@ Every frame is drawn from the client's own photographs with a virtual camera:
 true 3-D perspective warps of each flyer, parallax bed, animated the Albanian
 typography, light passes, film grain and a beat-locked score.
 
-    python3 render.py --aspect tall  --out out/sharri_9x16.mp4
+    python3 render.py --aspect tall  --out films/sharri_9x16.mp4
 
 Aspects: tall (1080x1920) | square (1080x1080) | wide (1920x1080)
 """
