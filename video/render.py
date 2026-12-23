@@ -270,7 +270,8 @@ class Textures:
 
         # grain
         rs = np.random.default_rng(4242)
-        self.grain = [rs.normal(0, 1.5, (H, W, 1)).astype(np.float32) for _ in range(4)]
+        gsig = float(os.environ.get('SG_GRAIN', '0.55'))
+        self.grain = [rs.normal(0, gsig, (H, W, 1)).astype(np.float32) for _ in range(4)]
 
         # soft radial glow (white)
         yy, xx = np.mgrid[0:512, 0:512].astype(np.float32)
@@ -1229,11 +1230,12 @@ def encode(mode, out_path, audio, frames_only=None, start=0.0, end=None):
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{L.W}x{L.H}",
            "-r", str(TL.FPS), "-i", "-",
            "-i", audio,
-           "-c:v", "libx264", "-preset", "slow", "-crf", "22",
-           "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
-           "-maxrate", "6M", "-bufsize", "12M",
-           "-x264-params", "keyint=60:min-keyint=30:scenecut=0",
-           "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+           "-c:v", "libx264", "-preset", "slow", "-crf", os.environ.get("SG_CRF", "19"),
+           "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",
+           "-g", "30", "-keyint_min", "30", "-sc_threshold", "0",
+           "-maxrate", os.environ.get("SG_MAXRATE", "10M"), "-bufsize", os.environ.get("SG_BUF", "20M"),
+           "-x264-params", "keyint=30:min-keyint=30:scenecut=0",
+           "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
            "-shortest", "-movflags", "+faststart", out_path]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(frames):
@@ -1254,6 +1256,7 @@ if __name__ == "__main__":
     ap.add_argument("--audio", default=os.path.join(ROOT, "build", "score.wav"))
     ap.add_argument("--frames", default=None, help="comma separated timestamps to dump as PNG")
     ap.add_argument("--dumpdir", default=os.path.join(ROOT, "build", "frames"))
+    ap.add_argument("--clip", default=None, help="start:end seconds, for encode tests")
     args = ap.parse_args()
 
     if args.frames:
@@ -1263,4 +1266,8 @@ if __name__ == "__main__":
         print("dumped", ts)
     else:
         out = args.out or os.path.join(ROOT, "build", f"sharri_{args.aspect}.mp4")
-        encode(args.aspect, out, args.audio)
+        if args.clip:
+            a, b = [float(x) for x in args.clip.split(":")]
+            encode(args.aspect, out, args.audio, start=a, end=b)
+        else:
+            encode(args.aspect, out, args.audio)

@@ -7,8 +7,15 @@ The finished commercial spots live in [`films/`](films):
 | `sharri_center_9x16.mp4` | 1080 × 1920 (9:16) | TikTok · Instagram Reels · Facebook Reels (primary cut) |
 | `sharri_center_1x1.mp4` | 1080 × 1080 (1:1) | Instagram / Facebook feed, ads |
 | `sharri_center_16x9.mp4` | 1920 × 1080 (16:9) | YouTube, Facebook video, in-store screens |
+| `sharri_center_9x16_720p.mp4` | 720 × 1280 | WhatsApp / Viber when the app forces 720p anyway |
 
-48 seconds · 30 fps · H.264 High / yuv420p + AAC 192 kb/s stereo · faststart (streams immediately).
+Sending it through Viber or Snapchat? Read **[SHARING.md](SHARING.md)** first —
+those apps re-encode everything, and the way you attach the file decides whether
+it arrives sharp or mushy.
+
+48 seconds · 30 fps · H.264 High profile **level 4.1** / yuv420p · AAC 192 kb/s stereo ·
+faststart · 1-second keyframes (GOP 30) · vertical cut encoded at ~7.4 Mbps (CRF 17)
+so messaging apps have real headroom before they crush it.
 
 Every frame is generated from the seven photographs supplied by the client
 (`assets/`), inside a virtual 3-D camera — no stock footage, no invented
