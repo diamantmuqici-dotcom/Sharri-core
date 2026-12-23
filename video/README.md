@@ -1,6 +1,6 @@
 # SHARRI CENTER — brand film
 
-The finished commercial spots live in [`films/`](out):
+The finished commercial spots live in [`films/`](films):
 
 | File | Format | Use |
 |---|---|---|
