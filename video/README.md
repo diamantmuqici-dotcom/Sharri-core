@@ -1,5 +1,9 @@
 # SHARRI CENTER — brand film
 
+> Looking for the **historical documentary** (2000–2026, 8 min, silent)? It lives in [`doc/`](doc) —
+> film in [`doc/films/`](doc/films), sources in [`doc/SOURCES.md`](doc/SOURCES.md).
+
+
 The finished commercial spots live in [`films/`](films):
 
 | File | Format | Use |
