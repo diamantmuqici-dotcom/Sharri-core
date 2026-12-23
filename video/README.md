@@ -1,5 +1,8 @@
 # SHARRI CENTER — brand film
 
+> Looking for the **give-away spot** (2026/2027, 24 s, 9:16 · 1:1 · 16:9)? It lives in
+> [`promo2027/`](promo2027).
+>
 > Looking for the **historical documentary** (2000–2026, 8 min, silent)? It lives in [`doc/`](doc) —
 > film in [`doc/films/`](doc/films), sources in [`doc/SOURCES.md`](doc/SOURCES.md).
 
