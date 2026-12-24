@@ -130,13 +130,12 @@ def build_scenes():
 
     add(3.2, "cold")
     add(4.4, "hero")
-    add(2.3, "prize", img="cars", count="2×", name="Skoda Kamiq 2026",
-        sub="Vetura kryesore e fushatës", wide=True)
-    add(2.0, "prize", img="phone", count="7×", name="Samsung Galaxy A57", sub="120 Hz")
-    add(2.0, "prize", img="tv", count="6×", name="TV Samsung", sub="Smart TV")
-    add(2.0, "prize", img="vouch", count="30×", name="Voucher", sub="20 × 50 €  ·  10 × 100 €", wide=True)
-    add(2.3, "prize", img="appliances", count="Delon", name="Pajisje shtëpiake",
-        sub="Frigoriferë, lavatriçe, enëlarëse, furra", wide=True)
+    add(2.6, "car", count="2×", name="Skoda Kamiq 2026", sub="Vetura kryesore e fushatës")
+    add(2.0, "prize", img="prod_phone", count="7×", name="Samsung Galaxy A57",
+        sub="Ekran 120 Hz", prod=True)
+    add(2.0, "prize", img="prod_tv", count="6×", name="TV Samsung", sub="4K QLED · Smart TV", prod=True)
+    add(2.1, "vouch", count="30×", name="Voucher", sub="20 × 50 €   ·   10 × 100 €")
+    add(2.4, "appl", count="Delon", name="Pajisje shtëpiake")
     add(2.8, "brands")
     add(round(DUR - t[0], 3), "end")
     return out
@@ -186,6 +185,8 @@ class Promo:
         key = (name, int(box_w), int(box_h))
         if key in self.cards:
             return self.cards[key]
+        if len(self.cards) > 80:
+            self.cards.clear()
         im = Image.open(os.path.join(ASSETS, name + ".png")).convert("RGB")
         k = max(box_w / im.width, box_h / im.height)
         im = im.resize((max(1, int(im.width * k + 0.5)), max(1, int(im.height * k + 0.5))), Image.LANCZOS)
@@ -240,11 +241,44 @@ class Promo:
         c.paste(layer, (int(pos[0]), int(pos[1])), layer)
 
     def show_card(self, c, name, box, cx, cy, alpha=1.0, scale=1.0, push=1.0):
-        layer, pad = self.card(name, box[0] * push, box[1] * push)
-        layer = layer.resize((int(layer.width * scale), int(layer.height * scale)), Image.BILINEAR)
+        # the layer is cached at its nominal size and the slow push-in is applied
+        # as a resample, so the cache can never grow one entry per frame
+        layer, pad = self.card(name, box[0], box[1])
+        if push != 1.0 or scale != 1.0:
+            layer = layer.resize((int(layer.width * scale * push), int(layer.height * scale * push)),
+                                 Image.BILINEAR)
         x = cx - layer.width / 2
         y = cy - layer.height / 2
         self.paste(c, layer, (x, y), alpha)
+        return layer
+
+    def show_prod(self, c, name, box, cx, cy, alpha=1.0, scale=1.0, push=1.0):
+        """product photograph (its own white studio set) floating on the dark frame"""
+        key = ("prod", name, int(box[0]), int(box[1]))
+        if key not in self.cards:
+            im = Image.open(os.path.join(ASSETS, name + ".png")).convert("RGB")
+            bw, bh = key[2], key[3]
+            k = min(bw / im.width, bh / im.height)
+            im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+            pad = int(46 * self.u)
+            out = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (0, 0, 0, 0))
+            sh = Image.new("L", im.size, 255)
+            sh = sh.filter(ImageFilter.GaussianBlur(int(22 * self.u)))
+            shadow = Image.new("RGBA", out.size, (0, 0, 0, 0))
+            shadow.paste(Image.new("RGBA", im.size, (0, 0, 0, 235)), (pad, pad + int(14 * self.u)), sh)
+            out = Image.alpha_composite(out, shadow)
+            out.paste(im, (pad, pad))
+            if len(self.cards) > 80:
+                self.cards.clear()
+            d = ImageDraw.Draw(out)
+            d.rectangle([pad, pad, pad + im.width - 1, pad + im.height - 1], outline=(255, 255, 255, 36), width=1)
+            self.cards[key] = (out, pad)
+        layer, pad = self.cards[key]
+        if scale != 1.0 or push != 1.0:
+            k = scale * push
+            layer = layer.resize((int(layer.width * k), int(layer.height * k)), Image.BILINEAR)
+            pad = pad * k
+        self.paste(c, layer, (cx - layer.width / 2, cy - layer.height / 2), alpha)
         return layer
 
     def rule(self, c, x0, x1, y, alpha=1.0, color=GOLD, thick=2):
@@ -354,14 +388,15 @@ class Promo:
                 nm = nm.resize((int(nm.width * k), int(nm.height * k)), Image.LANCZOS)
             sb = text_layer(sc.sub, "light", int(25 * u), PAPER_DIM, tr=0.8)
             self.footer(c, t)
-            block = cnt.height * 0.86 + 22 * u + bh + 40 * u + nm.height + 16 * u + sb.height
+            block = cnt.height * 0.80 + 40 * u + bh + 40 * u + nm.height + 16 * u + sb.height
             top = (H - block) / 2
             self.paste(c, cnt, (W / 2 - cnt.width / 2, top), smooth(t, 0.10, 0.7),
                        1.0 + 0.04 * (1 - ease_out(smooth(t, 0.1, 0.9))))
-            y = top + cnt.height * 0.86 + 22 * u
+            y = top + cnt.height * 0.80 + 40 * u
             e = ease_out(smooth(t, 0.02, 0.5))
-            self.show_card(c, sc.img, (bw, bh), W / 2, y + bh / 2 + (1 - e) * 26 * u,
-                           smooth(t, 0.0, 0.35), 1.0, 1.0 + 0.05 * p)
+            draw = self.show_prod if getattr(sc, "prod", False) else self.show_card
+            draw(c, sc.img, (bw, bh), W / 2, y + bh / 2 + (1 - e) * 26 * u,
+                 smooth(t, 0.0, 0.35), 1.0, 1.0 + 0.05 * p)
             y += bh + 40 * u
             self.paste(c, nm, (W / 2 - nm.width / 2, y), smooth(t, 0.34, 1.05))
             y += nm.height + 16 * u
@@ -374,12 +409,19 @@ class Promo:
                 bh = bw / ar
             cx, cy = W * 0.70, H * 0.47
             e = ease_out(smooth(t, 0.02, 0.5))
-            self.show_card(c, sc.img, (bw, bh), cx, cy + (1 - e) * 26 * u, smooth(t, 0.0, 0.35),
-                           1.0, 1.0 + 0.05 * p)
+            draw = self.show_prod if getattr(sc, "prod", False) else self.show_card
+            draw(c, sc.img, (bw, bh), cx, cy + (1 - e) * 26 * u, smooth(t, 0.0, 0.35),
+                 1.0, 1.0 + 0.05 * p)
             x = W * 0.075
             cnt = text_layer(sc.count, "serif_k", int(104 * u), RED, tr=2 * u)
             nm = text_layer(sc.name, "serif_b", int(52 * u), PAPER, tr=1.0)
+            if nm.width > W * 0.36:
+                k = W * 0.36 / nm.width
+                nm = nm.resize((int(nm.width * k), int(nm.height * k)), Image.LANCZOS)
             sb = text_layer(sc.sub, "light", int(23 * u), PAPER_DIM, tr=0.6)
+            if sb.width > W * 0.36:
+                k = W * 0.36 / sb.width
+                sb = sb.resize((int(sb.width * k), int(sb.height * k)), Image.LANCZOS)
             self.footer(c, t)
             total = cnt.height * 0.90 + 4 * u + nm.height + 40 * u + sb.height
             y = H * 0.5 - total / 2
@@ -389,6 +431,132 @@ class Promo:
             y += nm.height + 18 * u
             self.rule(c, x, x + 90 * u * ease_out(smooth(t, 0.5, 1.4)), y, 0.55)
             self.paste(c, sb, (x, y + 22 * u), smooth(t, 0.6, 1.4))
+        return c
+
+    def s_vouch(self, sc, t, p):
+        c = self.bg.copy()
+        u, W, H = self.u, self.W, self.H
+        self.paste(c, self.blur_bg("poster_2026"), (0, 0), smooth(t, 0.0, 0.5) * 0.5)
+        cnt = text_layer(sc.count, "serif_k", int(118 * u), RED, tr=3 * u)
+        nm = text_layer(sc.name, "serif_b", int(58 * u), PAPER, tr=1.0)
+        sb = text_layer(sc.sub, "light", int(27 * u), GOLD_L, tr=1.2)
+        self.footer(c, t)
+        block = cnt.height * 0.82 + 44 * u + int(W * 248 / 1200) + 46 * u + nm.height + 18 * u + sb.height
+        top = (H - block) / 2
+        self.paste(c, cnt, (W / 2 - cnt.width / 2, top), smooth(t, 0.08, 0.7))
+        im = Image.open(os.path.join(ASSETS, "vouch.png")).convert("RGB")
+        sw, sh = W, int(W * im.height / im.width)
+        im = im.resize((sw, sh), Image.LANCZOS)
+        lay = im.convert("RGBA")
+        mask = Image.new("L", (sw, sh), 255)
+        md = ImageDraw.Draw(mask)
+        fe = int(sw * 0.09)
+        for i in range(fe):
+            v = int(255 * i / fe)
+            md.line([(i, 0), (i, sh)], fill=v)
+            md.line([(sw - 1 - i, 0), (sw - 1 - i, sh)], fill=v)
+        lay.putalpha(mask)
+        sy = top + cnt.height * 0.82 + 44 * u
+        self.paste(c, lay, (0, sy), smooth(t, 0.15, 0.9))
+        y = sy + sh + 46 * u
+        self.paste(c, nm, (W / 2 - nm.width / 2, y), smooth(t, 0.35, 1.05))
+        self.paste(c, sb, (W / 2 - sb.width / 2, y + nm.height + 18 * u), smooth(t, 0.5, 1.2))
+        return c
+
+    def s_appl(self, sc, t, p):
+        c = self.bg.copy()
+        u, W, H = self.u, self.W, self.H
+        self.paste(c, self.blur_bg("poster_2026"), (0, 0), smooth(t, 0.0, 0.5) * 0.5)
+        # brand word
+        nm = text_layer(sc.count, "serif_b", int(104 * u), RED, tr=2 * u)
+        top = H * (0.225 if self.mode == "stack" else 0.17)
+        self.paste(c, nm, (W / 2 - nm.width / 2, top), smooth(t, 0.05, 0.75))
+        cap = text_layer("PAJISJE SHTËPIAKE", "semi", int(21 * u), GOLD_L, tr=6 * u)
+        self.paste(c, cap, (W / 2 - cap.width / 2, top + nm.height + 10 * u), smooth(t, 0.25, 0.95))
+        # appliance strip, edge-to-edge with soft ends
+        im = Image.open(os.path.join(ASSETS, "appliances.png")).convert("RGB")
+        sw = W
+        sh = int(sw * im.height / im.width)
+        im = im.resize((sw, sh), Image.LANCZOS)
+        lay = im.convert("RGBA")
+        mask = Image.new("L", (sw, sh), 255)
+        md = ImageDraw.Draw(mask)
+        fe = int(sw * 0.07)
+        for i in range(fe):
+            v = int(255 * i / fe)
+            md.line([(i, 0), (i, sh)], fill=v)
+            md.line([(sw - 1 - i, 0), (sw - 1 - i, sh)], fill=v)
+        lay.putalpha(mask)
+        sy = top + nm.height + 10 * u + cap.height + 46 * u
+        self.paste(c, lay, (0, sy), smooth(t, 0.2, 0.9))
+        # exact counts from the poster, as a small grid of figures
+        y = sy + sh + 64 * u
+        grid = (("7×", "frigorifer", "3×", "enëlarëse", "2×", "lavatriçe"),
+                ("3×", "furrë", "1×", "pllakë", "1×", "friz"))
+        cellw = W * 0.30
+        x0 = W / 2 - cellw * 1.5
+        for r, row in enumerate(grid):
+            for i in range(3):
+                num, lab = row[i * 2], row[i * 2 + 1]
+                a_ = text_layer(num, "serif_b", int(50 * u), RED, tr=1 * u)
+                b_ = text_layer(lab, "light", int(21 * u), PAPER_DIM, tr=1.0)
+                cx = x0 + cellw * (i + 0.5)
+                al = smooth(t, 0.22 + r * 0.10 + i * 0.04, 0.80 + r * 0.10 + i * 0.04)
+                yy = y + r * 132 * u
+                self.paste(c, a_, (cx - a_.width / 2, yy), al)
+                self.paste(c, b_, (cx - b_.width / 2, yy + a_.height - 6 * u), al)
+        self.footer(c, t)
+        return c
+
+    def s_car(self, sc, t, p):
+        c = self.bg.copy()
+        u, W, H = self.u, self.W, self.H
+        self.paste(c, self.blur_bg("poster_2026"), (0, 0), smooth(t, 0.0, 0.5) * 0.55)
+        cnt = text_layer(sc.count, "serif_k", int(120 * u), RED, tr=2 * u)
+        if self.mode == "stack":
+            bw = W * 0.94
+            bh = bw / asset_ar("prod_car")
+            # warm halo behind the print
+            halo = Image.new("RGBA", (int(bw * 1.2), int(bh * 2.2)), (0, 0, 0, 0))
+            ImageDraw.Draw(halo).ellipse([bw * 0.1, bh * 0.55, bw * 1.1, bh * 1.75], fill=(237, 27, 36, 40))
+            halo = halo.filter(ImageFilter.GaussianBlur(int(40 * u)))
+            self.paste(c, halo, (W / 2 - halo.width / 2, H * 0.375), smooth(t, 0.0, 0.7))
+            self.paste(c, cnt, (W / 2 - cnt.width / 2, H * 0.19), smooth(t, 0.10, 0.7))
+            cy = H * 0.47
+            e = ease_out(smooth(t, 0.02, 0.5))
+            self.show_prod(c, "prod_car", (bw, bh), W / 2, cy + (1 - e) * 26 * u,
+                           smooth(t, 0.0, 0.35), 1.0, 1.0 + 0.04 * p)
+            nm = text_layer(sc.name, "serif_b", int(62 * u), PAPER, tr=1.0)
+            if nm.width > W * 0.88:
+                k = W * 0.88 / nm.width
+                nm = nm.resize((int(nm.width * k), int(nm.height * k)), Image.LANCZOS)
+            self.paste(c, nm, (W / 2 - nm.width / 2, H * 0.62), smooth(t, 0.4, 1.15))
+            self.rule(c, W / 2 - 70 * u, W / 2 + 70 * u, H * 0.69, 0.5 * smooth(t, 0.5, 1.3))
+            sb = text_layer(sc.sub, "light", int(24 * u), PAPER_DIM, tr=0.7)
+            self.paste(c, sb, (W / 2 - sb.width / 2, H * 0.72), smooth(t, 0.55, 1.3))
+            self.footer(c, t)
+        else:
+            bh = H * 0.50
+            bw = bh * asset_ar("prod_car")
+            if bw > W * 0.53:
+                bw = W * 0.53
+                bh = bw / asset_ar("prod_car")
+            cx, cy = W * 0.675, H * 0.44
+            self.show_prod(c, "prod_car", (bw, bh), cx, cy + (1 - ease_out(smooth(t, 0.02, 0.5))) * 26 * u,
+                           smooth(t, 0.0, 0.4), 1.0, 1.0 + 0.04 * p)
+            iw = W * 0.185
+            ih = iw / asset_ar("prod_car_side")
+            self.show_prod(c, "prod_car_side", (iw, ih), W * 0.765, H * 0.775, smooth(t, 0.4, 1.1))
+            x = W * 0.075
+            self.paste(c, cnt, (x, H * 0.30), smooth(t, 0.1, 0.7))
+            nm = text_layer(sc.name, "serif_b", int(56 * u), PAPER, tr=1.0)
+            if nm.width > W * 0.31:
+                k = W * 0.31 / nm.width
+                nm = nm.resize((int(nm.width * k), int(nm.height * k)), Image.LANCZOS)
+            self.paste(c, nm, (x, H * 0.30 + cnt.height * 0.9), smooth(t, 0.3, 1.0))
+            sb = text_layer(sc.sub, "light", int(23 * u), PAPER_DIM, tr=0.6)
+            self.paste(c, sb, (x, H * 0.30 + cnt.height * 0.9 + nm.height + 18 * u), smooth(t, 0.45, 1.2))
+            self.footer(c, t)
         return c
 
     def s_duo(self, sc, t, p):
@@ -582,20 +750,27 @@ def sc_tagline():
     return "Një histori që vazhdon të ndërtohet bashkë me ju."
 
 
-def encode(W, H, out_path, audio, crf=17, maxrate="9M"):
+def encode(W, H, out_path, audio, crf=15, maxrate="12M", ss=1.5):
+    """ss = supersampling factor: the frames are composed at ss*W x ss*H and
+    Lanczos-downscaled inside ffmpeg, so type edges and hairlines stay razor sharp."""
     import imageio_ffmpeg
     ff = imageio_ffmpeg.get_ffmpeg_exe()
-    p = Promo(W, H)
+    RW = int(round(W * ss / 2)) * 2
+    RH = int(round(H * ss / 2)) * 2
+    p = Promo(RW, RH)
     frames = int(round(DUR * FPS))
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     cmd = [ff, "-y", "-loglevel", "error",
-           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{RW}x{RH}", "-r", str(FPS), "-i", "-",
            "-i", audio,
+           "-vf", f"scale={W}:{H}:flags=lanczos+accurate_rnd+full_chroma_int",
            "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
-           "-maxrate", maxrate, "-bufsize", maxrate.replace("M", "M"),
+           "-maxrate", maxrate, "-bufsize", "24M",
+           "-x264-params", "aq-mode=3:aq-strength=1.0:deblock=-1,-1:psy-rd=1.0,0.15:ref=4",
            "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
            "-g", str(FPS), "-keyint_min", str(FPS // 2), "-sc_threshold", "0",
-           "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
            "-shortest", "-movflags", "+faststart", out_path]
     pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(frames):
@@ -609,9 +784,10 @@ def encode(W, H, out_path, audio, crf=17, maxrate="9M"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--audio", default=os.path.join(ROOT, "build", "promo_score.wav"))
+    ap.add_argument("--audio", default=os.path.join(ROOT, "build", "promo_score_v2.wav"))
     ap.add_argument("--still", default=None, help="dump a still: WxH@t")
     ap.add_argument("--outdir", default=os.path.join(ROOT, "build"))
+    ap.add_argument("--only", default=None, choices=("9x16", "1x1", "16x9"))
     a = ap.parse_args()
     if a.still:
         spec, t = a.still.split("@")
@@ -621,5 +797,7 @@ if __name__ == "__main__":
         Image.fromarray(p.frame(float(t))).save(os.path.join(a.outdir, f"still_{W}x{H}_{t}.png"))
         print("still ok")
     else:
-        for W, H, name, crf in ((1080, 1920, "9x16", 17), (1080, 1080, "1x1", 18), (1920, 1080, "16x9", 18)):
+        for W, H, name, crf in ((1080, 1920, "9x16", 15), (1080, 1080, "1x1", 15), (1920, 1080, "16x9", 15)):
+            if a.only and a.only != name:
+                continue
             encode(W, H, os.path.join(a.outdir, f"promo_{name}.mp4"), a.audio, crf)
